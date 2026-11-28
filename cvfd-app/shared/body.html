@@ -765,9 +765,9 @@ function vHomeTdGroups(){
     <div class="group"><div class="gh"><h2>Fire Training Division</h2><a class="sub" href="#training">All</a></div>
       ${storeNotice() || (cats.length ? `<div class="tiles">${cats.map(c=>`<a class="tile" href="#cat-${esc(c.id)}" style="--c:var(--s4)"><b>${esc(c.title)}</b><span>${esc(c.blurb||"")}</span></a>`).join("")}</div>` : `<div class="empty">No training categories yet.${canEdit?" Turn on Edit to add the first one.":""}</div>`)}
     </div>
-    <div class="group"><div class="gh"><h2>CVFD Fire Academy</h2><a class="sub" href="#academy">All</a></div>
+    ${showAcademy()?`<div class="group"><div class="gh"><h2>CVFD Fire Academy</h2><a class="sub" href="#academy">All</a></div>
       ${storeNotice() || vClassTiles()}
-    </div>`;
+    </div>`:""}`;
 }
 // ---------- CVFD Playbook: home, search, training hub ----------
 const PBI = {
@@ -830,10 +830,11 @@ function vHomeApp(){
 }
 let findQ = "";
 function pbPages(){
-  const P = [["#sogs","book","SOGs","All "+(SOGS?SOGS.length:"")+" policies and guidelines"],[PUMP_CHART,"gauge","Pump chart","Crosslays, PDP builder, friction loss, hydrants"],["#sizeup","eye","First-in size-up","Radio report, 360, strategy"],["#practice","eye","Scenario practice","Houses, apartments, commercial, vehicles"],["#extrication","eye","Vehicle extrication","6 crash scenes in Scenario practice"],["#calls","doc","Call types","300-series modules"],["#tactics","doc","First due engine tactics","Offensive, transitional, defensive"],["#apparatus","doc","Apparatus","Unit roster and systems"],["#grips","doc","Hoseline grips","Grips and backup"],["#drills","cal","5-minute drills","100 station drills"],["#training","grad","Training","Training Division categories"],["#academy","grad","Fire academy","Classes, syllabus, schedule"],["#me","grad","My training record","Certs, CE and ISO hours"],["tb/","check","My task books","Phase books"],["#tools","link","Department tools","Vector, PSTrax, Aladtec and more"]];
+  const P = [["#sogs","book","SOGs","All "+(SOGS?SOGS.length:"")+" policies and guidelines"],[PUMP_CHART,"gauge","Pump chart","Crosslays, PDP builder, friction loss, hydrants"],["#sizeup","eye","First-in size-up","Radio report, 360, strategy"],["#practice","eye","Scenario practice","Houses, apartments, commercial, vehicles"],["#extrication","eye","Vehicle extrication","6 crash scenes in Scenario practice"],["#calls","doc","Call types","300-series modules"],["#tactics","doc","First due engine tactics","Offensive, transitional, defensive"],["#apparatus","doc","Apparatus","Unit roster and systems"],["#grips","doc","Hoseline grips","Grips and backup"],["#drills","cal","5-minute drills","100 station drills"],["#training","grad","Training","Training Division categories"],["#me","grad","My training record","Certs, CE and ISO hours"],["tb/","check","My task books","Phase books"],["#tools","link","Department tools","Vector, PSTrax, Aladtec and more"]];
   if (pbIsOfficer()) P.push(["tb/officers.html","star","Officer Review","Sign-offs"]);
   if (canEdit) P.push(["#td","chart","TD Master Dashboard","Staff only"],["#cadre","cal","Cadre Weekly Check-In","Staff only"],["#roster","users","Member roster","Staff only"],["tb/hub.html","check","Task Book Hub","Assign and approve books"],["#td-docs","doc","Cadre material","Staff only"]);
-  for (const s of store.sections) P.push([(s.area==="academy"?"#class-":"#cat-")+s.id, s.area==="academy"?"grad":"doc", s.title, s.blurb||""]);
+  if (showAcademy()) P.splice(P.findIndex(x=>x[0]==="#training")+1,0,["#academy","grad","Fire academy","Classes, syllabus, schedule"]);
+  for (const s of store.sections.filter(s=>s.area!=="academy"||showAcademy())) P.push([(s.area==="academy"?"#class-":"#cat-")+s.id, s.area==="academy"?"grad":"doc", s.title, s.blurb||""]);
   for (const x of store.tools) P.push([x.url,"link",x.name,x.note||"Department tool"]);
   return P;
 }
@@ -869,9 +870,9 @@ function vTrainingApp(){
     <div class="group"><div class="gh"><h2>Fire Training Division</h2></div>
       ${storeNotice() || (cats.length?`<div class="list">${cats.map(c=>`<a class="row-btn" href="#cat-${esc(c.id)}" style="--c:var(--s4)"><span class="n">${itemsOf(c.id).length}</span><span class="m"><b>${esc(c.title)}</b><small>${esc(c.blurb||"")}</small></span><span class="chev">›</span></a>`).join("")}</div>`:`<div class="empty">No categories yet.${canEdit?" Turn on Edit to add the first one.":""}</div>`)}
     </div>
-    <div class="group"><div class="gh"><h2>CVFD Fire Academy</h2><a class="sub" href="#academy">All classes</a></div>
+    ${showAcademy()?`<div class="group"><div class="gh"><h2>CVFD Fire Academy</h2><a class="sub" href="#academy">All classes</a></div>
       ${storeNotice() || vClassTiles()}
-    </div>
+    </div>`:""}
   </section>`;
 }
 function vMoved(){
@@ -1367,6 +1368,9 @@ function vTools(){
   </section>`;
 }
 
+// The Fire Academy shows only to members whose profile rank is Cadet, plus Training Division staff who run it.
+function showAcademy(){ return canEdit || !!(me.doc && me.doc.rank==="Cadet"); }
+function vAcademyOnly(){ return `<section class="view"><div class="empty">The CVFD Fire Academy is for cadets. If you're in the academy, open <a href="#me">My training record</a> and set your rank to Cadet.<br><br><a class="btn primary" href="#home">Back to Home</a></div></section>`; }
 function classesList(){ return store.sections.filter(s=>s.area==="academy"); }
 function vClassTiles(){
   const cl = classesList();
@@ -1433,10 +1437,10 @@ function route(){
   else if ((m = h.match(/^practice-(.+)$/))) { html = vPracticeScene(m[1]); tab="sizeup"; }
   else if (h==="training") { html = vTraining(); tab="training"; }
   else if ((m = h.match(/^cat-(.+)$/))) { html = vCat(m[1]); const cs = store.sections.find(s=>s.id===m[1]); tab = cs&&cs.area==="suppression"?"home":"training"; }
-  else if ((m = h.match(/^item-(.+)$/))) { const it = store.items.find(i=>i.id===m[1]); const sec = it && store.sections.find(s=>s.id===it.section); html = vItem(m[1]); tab = sec&&sec.area==="sizeup"?"sizeup":sec&&sec.area==="academy"?"academy":sec&&sec.area==="suppression"?"home":"training"; }
+  else if ((m = h.match(/^item-(.+)$/))) { const it = store.items.find(i=>i.id===m[1]); const sec = it && store.sections.find(s=>s.id===it.section); html = sec&&sec.area==="academy"&&!showAcademy() ? vAcademyOnly() : vItem(m[1]); tab = sec&&sec.area==="sizeup"?"sizeup":sec&&sec.area==="academy"?"academy":sec&&sec.area==="suppression"?"home":"training"; }
   else if (h==="tools") { html = vTools(); tab = MODE==="guide"?"tools":"home"; }
-  else if (h==="academy") { html = vAcademy(); tab="academy"; }
-  else if ((m = h.match(/^class-(.+)$/))) { html = vClass(m[1]); tab="academy"; }
+  else if (h==="academy") { html = showAcademy() ? vAcademy() : vAcademyOnly(); tab="academy"; }
+  else if ((m = h.match(/^class-(.+)$/))) { html = showAcademy() ? vClass(m[1]) : vAcademyOnly(); tab="academy"; }
   else if (h==="me") { html = vMe(); tab="home"; }
   else if (h==="officer") { html = vOfficer(); tab="home"; }
   else if (h==="td") { html = vTd(); tab="cadre"; }
