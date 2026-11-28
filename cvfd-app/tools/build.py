@@ -47,7 +47,7 @@ for a, b in [('Open the guide while signed in to claude.ai to see them.', 'Check
 head = '''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e0f11">
+<meta name="theme-color" content="#101c2d">
 <style>html,body{margin:0;padding:0}body{background:var(--bg,#eef0f1)}header.top{padding-top:calc(env(safe-area-inset-top) + 8px)!important}</style>
 <script src="lib/firebase-app-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>

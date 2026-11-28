@@ -467,4 +467,46 @@ footer{text-align:center}
 .pb-title h1{font-size:32px}
 @media (prefers-reduced-motion: reduce){.tile,.row-btn,.pb-big{transition:none}}
 @media (max-width:370px){.pb-go{grid-template-columns:1fr 1fr}.pb-go .pb-big:last-child{grid-column:1/-1;min-height:64px}}
+/* ===== Modern look (Nov 28) =====
+   Navy plate, CVFD red, cool paper background, IBM Plex Sans throughout, cards with a colored top edge,
+   navy hero with fine diagonal lines and the CVFD seal. Overrides the Playbook theme above. */
+:root{
+  --bg:#f4f6fa; --panel:#ffffff; --ink:#101c2d; --muted:#556275; --line:#dce3ec; --plate:#101c2d; --plate-ink:#f4f6fa;
+  --field:#edf1f6; --none-bg:#e6ebf2; --red:#b92338; --red-ink:#ffffff; --lime:#315d94; --card2:#edf1f6;
+  --s1:#5b6678; --s2:#315d94; --s3:#b92338; --s4:#16803f; --s5:#d9480f;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --display:var(--body);
+  --r:14px; --shadow:0 4px 14px rgb(16 28 45 / .06);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1522; --panel:#192538; --ink:#eef2f8; --muted:#a2adbd; --line:#334155; --plate:#1a2a42; --plate-ink:#f4f6fa;
+  --field:#172235; --none-bg:#22304a; --red:#e0475c; --red-ink:#ffffff; --lime:#7fa8e0; --card2:#22304a;
+  --s1:#a0aab8; --s2:#7fa8e0; --s3:#ff5a6e; --s4:#3fcf7f; --s5:#ff8a4c; --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1522; --panel:#192538; --ink:#eef2f8; --muted:#a2adbd; --line:#334155; --plate:#1a2a42; --plate-ink:#f4f6fa;
+  --field:#172235; --none-bg:#22304a; --red:#e0475c; --red-ink:#ffffff; --lime:#7fa8e0; --card2:#22304a;
+  --s1:#a0aab8; --s2:#7fa8e0; --s3:#ff5a6e; --s4:#3fcf7f; --s5:#ff8a4c; --shadow:none; color-scheme:dark}
+body{font-size:16px}
+h1,h2,.tile b,.pb-big b,.card-h h3,.doc-h h1,header.top h1{letter-spacing:-.03em}
+header.top{border-bottom:1px solid var(--line)}
+header.top h1{font-size:22px}
+header.top img{border-radius:50%;object-fit:contain}
+/* cards: colored top edge and a chevron, like the Modern tiles */
+.tile{border-top:3px solid var(--c,var(--red));border-radius:12px;padding:15px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;gap:6px 8px;overflow-wrap:anywhere}
+.tile::before{display:none}
+.tile b{font-size:17px;align-self:center}
+.tile span{grid-column:1/-1;font-size:13px}
+a.tile::after{content:"\203A";grid-column:2;grid-row:1;line-height:1;color:var(--muted);font-size:20px}
+.tile .ext{display:none}
+.doc-h{border-radius:16px}
+.doc-h::before{height:4px}
+.btn.primary,.card-h .step,.stepn,.pb-badge,.prac-side[aria-selected="true"]{background:var(--red);border-color:var(--red)}
+nav.tabs a[aria-current="page"]{background:var(--field);box-shadow:inset 0 3px 0 var(--red)}
+/* home hero */
+.pb-hero{isolation:isolate;border-radius:22px;background:linear-gradient(115deg,#101c2d 25%,#1d2d44 70%,#43223a);padding:22px 20px 26px}
+.pb-hero::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-linear-gradient(125deg,transparent 0 22px,rgb(255 255 255 / .065) 23px 24px);-webkit-mask-image:linear-gradient(90deg,transparent 25%,#000);mask-image:linear-gradient(90deg,transparent 25%,#000)}
+.pb-hero::after{z-index:-1;width:200px;height:200px;right:-36px;top:50%;bottom:auto;transform:translateY(-50%);background:url("tb/books/shared/cvfd-seal.webp") center/contain no-repeat;opacity:.14}
+.pb-hero h1{font-size:32px;letter-spacing:-.05em}
+.pb-hero p{color:#dbe5f2;opacity:1}
+.pb-big{border-top:3px solid var(--red);border-radius:12px}
+.pb-search{border-radius:12px}
 </style>
